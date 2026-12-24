@@ -1,0 +1,1 @@
+- Trước mỗi bước hướng dẫn, nêu rõ: lý do làm, thiếu thì sao, liên quan gì về sau, và lỗi nào sau này là do bước đó.

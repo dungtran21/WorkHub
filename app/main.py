@@ -5,13 +5,18 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
-from app.db import engine
-from app.revenue import router as revenue_router
-from app.ui import SERVICE_INFO, page
+from app.core.db import engine
+from app.core.ui import SERVICE_INFO, page
+from app.s_defender.revenue import router as revenue_router
+from app.family_safe.tickets import router as tickets_router
+from app.core.db import engine
+from app.core.ui import SERVICE_INFO, page
+from app.s_defender.revenue import router as revenue_router
 
 app = FastAPI(title="Work Hub")
 app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
 app.include_router(revenue_router)
+app.include_router(tickets_router)
 
 
 def cards(items):

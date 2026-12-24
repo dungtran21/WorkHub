@@ -1,14 +1,12 @@
 from sqlalchemy import inspect, text
 
-from app.db import SERVICES, engine, engine_for
-from app.models import Base, Channel, Message, MonthlyRevenue, Ticket, TicketMessage
+from app.core.db import SERVICES, engine, engine_for
+from app.core.models import Base, Channel, Message
+from app.family_safe.models import TABLES as FAMILY_SAFE_TABLES
+from app.s_defender.models import TABLES as S_DEFENDER_TABLES
 
 COMMON = [Channel, Message]
-EXTRA = {
-    "family_safe": [Ticket, TicketMessage],
-    "s_defender": [MonthlyRevenue],
-}
-
+EXTRA = {"family_safe": FAMILY_SAFE_TABLES, "s_defender": S_DEFENDER_TABLES}
 for service in SERVICES:
     with engine.begin() as conn:
         conn.execute(text(f"CREATE SCHEMA IF NOT EXISTS {service}"))

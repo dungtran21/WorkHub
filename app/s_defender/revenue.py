@@ -9,9 +9,12 @@ from openpyxl import load_workbook
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.db import engine_for
-from app.models import MonthlyRevenue
-from app.ui import page
+from app.core.db import engine_for
+from app.s_defender.models import MonthlyRevenue
+from app.core.ui import page
+from app.core.db import engine_for
+from app.core.ui import page
+from app.s_defender.models import MonthlyRevenue
 
 router = APIRouter()
 URL = "/s-defender/revenue"

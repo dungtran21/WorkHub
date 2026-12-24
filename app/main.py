@@ -1,15 +1,22 @@
-from fastapi import FastAPI
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
 from app.db import engine
+from app.revenue import router as revenue_router
+from app.ui import SERVICE_INFO, page
 
 app = FastAPI(title="Work Hub")
+app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
+app.include_router(revenue_router)
 
 
-@app.get("/", response_class=HTMLResponse)
-def home():
-    return "<h1>Work Hub đang chạy</h1>"
+def cards(items):
+    links = "".join(f'<a class="card" href="{url}">{label}</a>' for url, label in items)
+    return f'<div class="cards">{links}</div>'
 
 
 @app.get("/health")
@@ -17,3 +24,25 @@ def health():
     with engine.connect() as conn:
         conn.execute(text("select 1"))
     return {"web": "ok", "database": "ok"}
+
+
+@app.get("/", response_class=HTMLResponse)
+def home():
+    items = [(f"/{slug}", info["name"]) for slug, info in SERVICE_INFO.items()]
+    return page("Chọn dịch vụ", cards(items))
+
+
+@app.get("/{slug}", response_class=HTMLResponse)
+def service_home(slug: str):
+    if slug not in SERVICE_INFO:
+        raise HTTPException(404, "Không có dịch vụ này")
+    items = [(f"/{slug}/{key}", label) for key, label in SERVICE_INFO[slug]["menu"].items()]
+    return page("Tổng quan", cards(items), slug)
+
+
+@app.get("/{slug}/{section}", response_class=HTMLResponse)
+def section_page(slug: str, section: str):
+    info = SERVICE_INFO.get(slug)
+    if info is None or section not in info["menu"]:
+        raise HTTPException(404, "Không có trang này")
+    return page(info["menu"][section], "<p>Đang xây dựng.</p>", slug, section)

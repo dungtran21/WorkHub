@@ -9,14 +9,34 @@ from app.core.db import engine
 from app.core.ui import SERVICE_INFO, page
 from app.s_defender.revenue import router as revenue_router
 from app.family_safe.tickets import router as tickets_router
-from app.core.db import engine
-from app.core.ui import SERVICE_INFO, page
-from app.s_defender.revenue import router as revenue_router
+
+import os
+
+from fastapi import Request
+from fastapi.responses import RedirectResponse
+from starlette.middleware.sessions import SessionMiddleware
+
+from app.core.auth import router as auth_router
 
 app = FastAPI(title="Work Hub")
 app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
 app.include_router(revenue_router)
 app.include_router(tickets_router)
+app.include_router(auth_router)
+
+
+@app.middleware("http")
+async def require_login(request: Request, call_next):
+    path = request.url.path
+    public = path in ("/login", "/health") or path.startswith("/static/")
+    if not public and not request.session.get("user"):
+        return RedirectResponse("/login", status_code=303)
+    return await call_next(request)
+
+
+# phải đặt SAU require_login
+app.add_middleware(SessionMiddleware, secret_key=os.environ["SECRET_KEY"],
+                   max_age=12 * 3600, same_site="lax")
 
 
 def cards(items):

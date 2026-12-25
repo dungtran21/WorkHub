@@ -34,3 +34,27 @@ dialog::backdrop { background: #11182799; }
 .grid label { display: flex; flex-direction: column; gap: 4px; }
 .full { grid-column: 1 / -1; }
 .ghost { background: #e5e7eb; color: #1f2937; }
+
+body.login { min-height: 100vh; margin: 0; display: grid; place-items: center; background: linear-gradient(135deg, #1e3a8a, #0f766e); }
+.login-box { width: 360px; max-width: 92vw; background: #fff; padding: 32px; border-radius: 16px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 20px 50px #00000040; text-align: center; }
+.login-box h1, .login-box p { margin: 0; }
+.login-box label { display: flex; flex-direction: column; gap: 4px; text-align: left; }
+.login-box label.check { flex-direction: row; align-items: center; gap: 8px; }
+.login-box button { padding: 12px; }
+.login-box .error { background: #fee2e2; color: #991b1b; padding: 10px; border-radius: 8px; }
+
+@media (max-width: 900px) {
+  body.login { background: linear-gradient(135deg, #1e3a8a, #0f766e); }
+}
+body.login { background: #1e3a8a; }
+body.login::before, body.login::after {
+  content: ""; position: fixed; top: 0; bottom: 0; width: 50%; z-index: -1;
+  background-size: cover; background-position: center; background-repeat: no-repeat;
+}
+body.login::before { left: 0; background-image: url("img/family-safe.png"); }
+body.login::after { right: 0; background-image: url("img/s-defender.png"); }
+
+@media (max-width: 900px) {
+  body.login::before, body.login::after { display: none; }
+}
+body.login::before, body.login::after { background-size: auto; }

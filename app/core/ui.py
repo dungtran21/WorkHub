@@ -1,13 +1,6 @@
-SERVICE_INFO = {
-    "family-safe": {
-        "name": "VNPT Family Safe",
-        "menu": {"tickets": "Ticket", "channels": "Kênh tin nhắn", "bots": "Bot và log"},
-    },
-    "s-defender": {
-        "name": "S-Defender",
-        "menu": {"revenue": "Doanh thu", "channels": "Kênh tin nhắn", "bots": "Bot và log"},
-    },
-}
+from app import family_safe, s_defender
+
+SERVICE_INFO = {s.SLUG: s.INFO for s in (family_safe, s_defender)}
 
 
 def page(title, body, slug=None, active=None):

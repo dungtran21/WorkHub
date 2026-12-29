@@ -1,47 +1,18 @@
-import hashlib
-import hmac
-import os
-import time
 from html import escape
 
 from fastapi import APIRouter, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
-from sqlalchemy import String, select
-from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from app.core.db import engine
+from app.core.models import User
+from app.core.security import clear_failures, is_locked, record_failure, verify_password
 
 router = APIRouter()
-MAX_FAILS, LOCK_SECONDS = 5, 300
-FAILS = {}  # tên đăng nhập -> (số lần sai, lúc sai gần nhất)
 
 
-class AuthBase(DeclarativeBase):
-    pass
-
-
-class User(AuthBase):
-    __tablename__ = "users"
-    __table_args__ = {"schema": "public"}
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    username: Mapped[str] = mapped_column(String(50), unique=True)
-    full_name: Mapped[str] = mapped_column(String(100))
-    password_hash: Mapped[str] = mapped_column(String(200))
-
-
-def hash_password(password, salt=None):
-    salt = salt or os.urandom(16)
-    digest = hashlib.scrypt(password.encode(), salt=salt, n=2**14, r=8, p=1)
-    return f"{salt.hex()}:{digest.hex()}"
-
-
-def verify_password(password, stored):
-    salt = bytes.fromhex(stored.split(":")[0])
-    return hmac.compare_digest(hash_password(password, salt), stored)
-
-
-def login_page(error="", username="", status=200):
+def login_page(error: str = "", username: str = "", status: int = 200) -> HTMLResponse:
     message = f'<p class="error">{error}</p>' if error else ""
     html = f"""<!doctype html>
 <html lang="vi">
@@ -75,19 +46,16 @@ def show_login():
 @router.post("/login")
 def login(request: Request, username: str = Form(...), password: str = Form(...)):
     name = username.strip().lower()
-    count, last = FAILS.get(name, (0, 0))
-    if count >= MAX_FAILS:
-        if time.monotonic() - last < LOCK_SECONDS:
-            return login_page("Sai quá nhiều lần. Thử lại sau 5 phút.", name, 429)
-        count = 0
+    if is_locked(name):
+        return login_page("Sai quá nhiều lần. Thử lại sau 5 phút.", name, 429)
 
     with Session(engine) as session:
         user = session.scalar(select(User).where(User.username == name))
     if user is None or not verify_password(password, user.password_hash):
-        FAILS[name] = (count + 1, time.monotonic())
+        record_failure(name)
         return login_page("Sai tên đăng nhập hoặc mật khẩu.", name, 401)
 
-    FAILS.pop(name, None)
+    clear_failures(name)
     request.session.clear()
     request.session["user"] = user.username
     request.session["name"] = user.full_name

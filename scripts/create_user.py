@@ -1,10 +1,16 @@
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
 from getpass import getpass
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.auth import AuthBase, User, hash_password
 from app.core.db import engine
+from app.core.models import AuthBase, User
+from app.core.security import hash_password
 
 AuthBase.metadata.create_all(engine)
 

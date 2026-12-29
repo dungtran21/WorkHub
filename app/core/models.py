@@ -8,6 +8,20 @@ class Base(DeclarativeBase):
     pass
 
 
+class AuthBase(DeclarativeBase):
+    pass
+
+
+class User(AuthBase):
+    __tablename__ = "users"
+    __table_args__ = {"schema": "public"}
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    username: Mapped[str] = mapped_column(String(50), unique=True)
+    full_name: Mapped[str] = mapped_column(String(100))
+    password_hash: Mapped[str] = mapped_column(String(200))
+
+
 class Channel(Base):
     __tablename__ = "channels"
     __table_args__ = (UniqueConstraint("platform", "external_id"),)

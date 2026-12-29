@@ -1,6 +1,4 @@
-from app import family_safe, s_defender
-
-SERVICE_INFO = {s.SLUG: s.INFO for s in (family_safe, s_defender)}
+from app.services import SERVICE_INFO
 
 
 def page(title, body, slug=None, active=None):
@@ -15,8 +13,21 @@ def page(title, body, slug=None, active=None):
     return f"""<!doctype html>
 <html lang="vi">
 <head><meta charset="utf-8"><title>{title}</title>
-<link rel="stylesheet" href="/static/style.css"></head>
+<link rel="stylesheet" href="/static/style.css?v=11"></head>
 <body class="{slug or ''}">
-<div class="layout">{sidebar}<main><h1>{title}</h1>{body}</main></div>
+<div class="layout">{sidebar}<main>
+<a class="logout" href="/logout">Đăng xuất</a>
+<h1>{title}</h1>{body}</main></div>
 </body>
 </html>"""
+
+
+def cards(items):
+    links = "".join(f'<a class="card" href="{url}">{label}</a>' for url, label in items)
+    return f'<div class="cards">{links}</div>'
+
+
+def options(values, selected):
+    return "".join(
+        f'<option {"selected" if v == selected else ""}>{v}</option>' for v in values
+    )

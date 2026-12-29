@@ -1,0 +1,41 @@
+/* Nút dùng chung cho toàn app. Màu và kích thước chỉ sửa ở đây. */
+:root {
+  --btn-main: #3b55e6; --btn-main-dark: #2f46c9; --btn-soft: #eef1fd;
+  --btn-text: #3a4260; --btn-line: #e1e5f0; --btn-danger: #c93434;
+}
+
+button.btn, a.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  box-sizing: border-box; width: auto; height: 38px; padding: 0 18px;
+  border: 1px solid transparent; border-radius: 999px;
+  background: var(--btn-main); color: #fff;
+  font: inherit; font-size: 14px; font-weight: 600; line-height: 1;
+  white-space: nowrap; text-decoration: none; cursor: pointer;
+  box-shadow: 0 2px 6px rgba(59, 85, 230, .25);
+  transition: background-color .15s, color .15s, box-shadow .15s;
+}
+button.btn:hover, a.btn:hover { background: var(--btn-main-dark); box-shadow: 0 4px 12px rgba(59, 85, 230, .3); }
+button.btn:focus-visible, a.btn:focus-visible { outline: 3px solid #b4bfff; outline-offset: 2px; }
+
+/* nút phụ: nền trắng, chữ xám đậm */
+button.btn.btn-ghost, a.btn.btn-ghost {
+  background: #fff; color: var(--btn-text); border-color: var(--btn-line);
+  box-shadow: 0 1px 2px rgba(20, 30, 80, .06);
+}
+button.btn.btn-ghost:hover, a.btn.btn-ghost:hover { background: var(--btn-soft); color: var(--btn-main); }
+
+/* nút xóa: nền nhạt để không quá gắt, rê vào mới đỏ đậm */
+button.btn.btn-danger, a.btn.btn-danger { background: #fdecec; color: var(--btn-danger); box-shadow: none; }
+button.btn.btn-danger:hover, a.btn.btn-danger:hover { background: var(--btn-danger); color: #fff; }
+
+button.btn.btn-sm, a.btn.btn-sm { height: 30px; padding: 0 14px; font-size: 13px; }
+
+/* nhóm nút lọc liền nhau */
+.btn-group {
+  display: inline-flex; gap: 2px; padding: 4px;
+  background: #fff; border: 1px solid var(--btn-line); border-radius: 999px;
+}
+.btn-group a.btn { height: 32px; }
+.btn-group a.btn.btn-ghost { border-color: transparent; box-shadow: none; }
+.btn b { font-size: 12px; padding: 3px 8px; border-radius: 999px; background: rgba(255, 255, 255, .22); }
+.btn-ghost b { background: var(--btn-soft); color: var(--btn-main); }

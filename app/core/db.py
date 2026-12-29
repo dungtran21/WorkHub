@@ -1,15 +1,16 @@
-import os
-
-from dotenv import load_dotenv
 from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
 
-load_dotenv()
-engine = create_engine(os.environ["DATABASE_URL"], pool_pre_ping=True)
+from app.core.config import DATABASE_URL, SERVICES
 
-SERVICES = ("family_safe", "s_defender")
+engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 
 
-def engine_for(service):
+def engine_for(service: str):
     if service not in SERVICES:
         raise ValueError(f"Dịch vụ không hợp lệ: {service}")
     return engine.execution_options(schema_translate_map={None: service})
+
+
+def session_for(service: str) -> Session:
+    return Session(engine_for(service))

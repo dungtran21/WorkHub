@@ -2,6 +2,7 @@ from datetime import datetime
 
 from sqlalchemy import DateTime, ForeignKey, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy import Boolean, DateTime, ForeignKey, String, Text, UniqueConstraint, func, true
 
 
 class Base(DeclarativeBase):
@@ -31,6 +32,7 @@ class Channel(Base):
     external_id: Mapped[str] = mapped_column(String(100))
     name: Mapped[str] = mapped_column(String(200))
     kind: Mapped[str] = mapped_column(String(20))
+    is_followed: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
 
 
 class Message(Base):
@@ -44,3 +46,4 @@ class Message(Base):
     sender_name: Mapped[str | None] = mapped_column(String(200))
     content: Mapped[str] = mapped_column(Text)
     sent_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    image_url: Mapped[str | None] = mapped_column(Text)

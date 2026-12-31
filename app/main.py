@@ -22,7 +22,7 @@ for router in ROUTERS:
 @app.middleware("http")
 async def require_login(request: Request, call_next):
     path = request.url.path
-    public = path in ("/login", "/health") or path.startswith("/static/")
+    public = path in ("/login", "/health", "/api/zalo/messages") or path.startswith("/static/")
     if not public and not request.session.get("user"):
         return RedirectResponse("/login", status_code=303)
     return await call_next(request)

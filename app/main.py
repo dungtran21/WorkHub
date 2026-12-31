@@ -5,18 +5,18 @@ from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
-from app.core.config import SECRET_KEY, SESSION_MAX_AGE
-from app.services.routers import SERVICE_ROUTERS
-from app.web.auth import router as auth_router
-from app.web.pages import router as pages_router
+from app.infrastructure.config import SECRET_KEY, SESSION_MAX_AGE
+from app.presentation.routers import ROUTERS
 
 app = FastAPI(title="Work Hub")
-app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
+app.mount(
+    "/static",
+    StaticFiles(directory=Path(__file__).parent / "presentation" / "static"),
+    name="static",
+)
 
-app.include_router(auth_router)
-for router in SERVICE_ROUTERS:
+for router in ROUTERS:
     app.include_router(router)
-app.include_router(pages_router)
 
 
 @app.middleware("http")

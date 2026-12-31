@@ -8,9 +8,9 @@ from getpass import getpass
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.db import engine
-from app.core.models import AuthBase, User
-from app.core.security import hash_password
+from app.infrastructure.db.models.common import AuthBase, User
+from app.infrastructure.db.session import engine
+from app.infrastructure.security.password import hash_password
 
 AuthBase.metadata.create_all(engine)
 

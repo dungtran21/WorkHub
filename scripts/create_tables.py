@@ -5,11 +5,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from sqlalchemy import inspect, text
 
-from app.core.config import SERVICES
-from app.core.db import engine, engine_for
-from app.core.models import Base, Channel, Message
-from app.services.family_safe.models import TABLES as FAMILY_SAFE_TABLES
-from app.services.s_defender.models import TABLES as S_DEFENDER_TABLES
+from app.domain.services import SERVICES
+from app.infrastructure.db.models.common import Base, Channel, Message
+from app.infrastructure.db.models.family_safe import TABLES as FAMILY_SAFE_TABLES
+from app.infrastructure.db.models.s_defender import TABLES as S_DEFENDER_TABLES
+from app.infrastructure.db.session import engine, engine_for
 
 COMMON = [Channel, Message]
 EXTRA = {"family_safe": FAMILY_SAFE_TABLES, "s_defender": S_DEFENDER_TABLES}
